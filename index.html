@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Íris IA</title>
+
+<style>
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #dfe9f3, #ffffff);
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+}
+
+.app {
+    width: 340px;
+    height: 600px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    overflow: hidden;
+    position: relative;
+}
+
+.topo {
+    background: #4f46e5;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+}
+
+#chat {
+    padding: 10px;
+    height: 460px;
+    overflow-y: auto;
+}
+
+.user {
+    text-align: right;
+    background: #dbeafe;
+    padding: 8px;
+    border-radius: 10px;
+    margin: 5px;
+}
+
+.bot {
+    text-align: left;
+    background: #f3f4f6;
+    padding: 8px;
+    border-radius: 10px;
+    margin: 5px;
+    white-space: pre-wrap;
+}
+
+.bottom {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    display: flex;
+    padding: 10px;
+    gap: 5px;
+}
+
+.input-box {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="topo">
+    <div>ÍRIS 🤖</div>
+    <div onclick="limpar()">🗑</div>
+</div>
+
+<div id="chat"></div>
+
+<div class="bottom">
+    <input id="msg" class="input-box" placeholder="Digite...">
+    <button onclick="enviar()">➤</button>
+</div>
+
+</div>
+
+<script>
+
+/* 💾 carregar chat */
+window.onload = () => {
+    let saved = localStorage.getItem("chat");
+    if (saved) document.getElementById("chat").innerHTML = saved;
+}
+
+/* 💾 salvar chat */
+function salvar() {
+    localStorage.setItem("chat", document.getElementById("chat").innerHTML);
+}
+
+/* 🧠 IA */
+async function respostaBot(msg) {
+    let text = msg.toLowerCase();
+
+    // 🔢 CALCULADORA
+    if (text.includes("calcular") || /[0-9\+\-\*\/\(\)]/.test(text)) {
+        try {
+            let expressao = msg.replace("calcular", "");
+            return "Resultado: " + eval(expressao);
+        } catch {
+            return "Erro na conta 😅";
+        }
+    }
+
+    // 💻 CÓDIGO
+    if (text.includes("cria codigo") || text.includes("criar codigo")) {
+
+        if (text.includes("html")) {
+            return `<!DOCTYPE html>
+<html>
+<body>
+<h1>Olá Mundo</h1>
+</body>
+</html>`;
+        }
+
+        if (text.includes("python")) {
+            return `print("Olá Mundo")`;
+        }
+
+        return "Diga: cria codigo html ou python";
+    }
+
+    // 🌐 WIKIPEDIA
+    if (text.includes("quem é") || text.includes("o que é")) {
+        let termo = msg.replace("quem é","").replace("o que é","").trim();
+
+        try {
+            const res = await fetch("https://pt.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(termo));
+            const data = await res.json();
+            return data.extract || "Não encontrei 😅";
+        } catch {
+            return "Erro na Wikipedia 🌐";
+        }
+    }
+
+    // 🤖 BÁSICO
+    if (text.includes("oi")) return "Olá 👋";
+    if (text.includes("nome")) return "Sou a Íris 🤖";
+
+    return "Posso:\n- Fazer contas\n- Criar código\n- Buscar Wikipedia\nEx: 'quem é Neymar'";
+}
+
+/* 🚀 enviar mensagem */
+async function enviar() {
+    let input = document.getElementById("msg");
+    let msg = input.value.trim();
+    if (!msg) return;
+
+    let chat = document.getElementById("chat");
+
+    chat.innerHTML += "<p class='user'>" + msg + "</p>";
+
+    input.value = "";
+
+    let resposta = await respostaBot(msg);
+
+    chat.innerHTML += "<p class='bot'>" + resposta + "</p>";
+
+    chat.scrollTop = chat.scrollHeight;
+
+    salvar();
+}
+
+/* ENTER envia */
+document.getElementById("msg").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") enviar();
+});
+
+/* limpar chat */
+function limpar() {
+    document.getElementById("chat").innerHTML = "";
+    localStorage.removeItem("chat");
+}
+
+</script>
+
+</body>
+</html>
